@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>להציל את העיר - משימת גרעין</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px rgba(255, 200, 0, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(255, 100, 0, 0.8); }
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #ffc800;
+            text-transform: uppercase;
+        }
+
+        .reactor-icon {
+            font-size: 3em;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .team-input-box {
+            background: rgba(255, 200, 0, 0.1);
+            border: 3px solid #ffc800;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .team-input-box input {
+            width: 90%;
+            max-width: 400px;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #90ee90;
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #90ee90;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .team-input-box input::placeholder {
+            color: rgba(144, 238, 144, 0.5);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ffc800, #ff8c00);
+            border: none;
+            color: #1a1a2e;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 10px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 200, 0, 0.8);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .game-container {
+            background: rgba(20, 30, 50, 0.9);
+            border: 3px solid #90ee90;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .team-name {
+            font-size: 1.8em;
+            color: #ffc800;
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .score-box {
+            text-align: center;
+            font-size: 1.5em;
+            color: #90ee90;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .time-display {
+            font-size: 1.5em;
+            color: #ffc800;
+            font-weight: bold;
+            animation: timeFlash 1s ease-in-out infinite;
+        }
+
+        @keyframes timeFlash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .stage-title {
+            background: rgba(255, 200, 0, 0.2);
+            border-left: 5px solid #ffc800;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffc800;
+        }
+
+        .question-box {
+            background: rgba(50, 100, 150, 0.7);
+            border: 2px solid #90ee90;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question {
+            font-size: 1.3em;
+            text-align: center;
+            color: #e0e0e0;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: rgba(100, 150, 200, 0.5);
+            border: 2px solid #90ee90;
+            color: #90ee90;
+            padding: 15px;
+            font-size: 1.1em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: right;
+        }
+
+        .option-btn:hover {
+            background: rgba(144, 238, 144, 0.2);
+            transform: translateX(-10px);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            color: #fff;
+            border-color: #4caf50;
+            animation: correctFlash 0.6s;
+        }
+
+        .option-btn.incorrect {
+            background: #f44336;
+            color: #fff;
+            border-color: #f44336;
+            animation: incorrectFlash 0.6s;
+        }
+
+        @keyframes correctFlash {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes incorrectFlash {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            min-height: 30px;
+        }
+
+        .feedback.correct {
+            color: #4caf50;
+        }
+
+        .feedback.incorrect {
+            color: #f44336;
+        }
+
+        .drawing-stage {
+            text-align: center;
+        }
+
+        .drawing-prompt {
+            background: linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(255, 100, 0, 0.3));
+            border: 3px solid #ff0000;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            color: #ff6b6b;
+            font-weight: bold;
+            animation: dangerPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes dangerPulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 0, 0, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(255, 0, 0, 0.8); }
+        }
+
+        .alarm {
+            font-size: 2em;
+            animation: spinSlow 3s linear infinite;
+        }
+
+        @keyframes spinSlow {
+            0% { transform: rotateZ(0deg); }
+            100% { transform: rotateZ(360deg); }
+        }
+
+        .timer-danger {
+            font-size: 1.5em;
+            color: #ff0000;
+            font-weight: bold;
+            margin-bottom: 20px;
+            animation: timerFlash 0.5s ease-in-out infinite;
+        }
+
+        @keyframes timerFlash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .results-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .trophy {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+
+        .results-screen h2 {
+            font-size: 2.5em;
+            color: #ffc800;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .final-score {
+            font-size: 2em;
+            color: #90ee90;
+            margin-bottom: 30px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .restart-message {
+            background: rgba(244, 67, 54, 0.3);
+            border: 3px solid #f44336;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            color: #ff6b6b;
+            font-weight: bold;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .creative-task {
+            background: rgba(100, 150, 200, 0.4);
+            border: 2px solid #90ee90;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="reactor-icon">⚛️</div>
+            <h1>להציל את העיר</h1>
+            <p style="font-size: 1.3em; color: #90ee90;">משימת גרעין!</p>
+        </header>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="screen active">
+            <div class="game-container">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <p style="font-size: 1.3em; color: #90ee90; margin-bottom: 20px;">
+                        🎮 ברוכים הבאים! 🎮
+                    </p>
+                    <p style="font-size: 1.1em; color: #e0e0e0; margin-bottom: 30px;">
+                        אתם צוות של מדענים שצריך להציל את העיר!<br>
+                        הפעילו את תחנת הכוח הגרעינית בתשובות נכונות.
+                    </p>
+                </div>
+                
+                <div class="team-input-box">
+                    <p style="margin-bottom: 15px; font-size: 1.2em; color: #ffc800;">שם הקבוצה שלכם:</p>
+                    <input type="text" id="teamNameInput" placeholder="הכניסו את שם הקבוצה...">
+                    <br>
+                    <button class="btn" onclick="startGame()">התחילו את המשחק!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div class="game-container">
+                <div class="team-name" id="teamNameDisplay"></div>
+                <div class="score-box">
+                    <div>נקודות: <span id="scoreDisplay">0</span></div>
+                    <div class="time-display">⏱️ זמן: <span id="timeDisplay">00:00</span></div>
+                </div>
+
+                <!-- Restart Message -->
+                <div id="restartMessage" style="display:none;" class="restart-message">
+                    ❌ טעות! התחלה מחדש של השלב!
+                </div>
+
+                <!-- Stage 1: Questions -->
+                <div id="stage1Content">
+                    <div class="stage-title">🔹 שלב 1: שאלות מהירות</div>
+                    <div id="questionContent"></div>
+                </div>
+
+                <!-- Stage 2: Creative Tasks -->
+                <div id="stage2Content" style="display:none;">
+                    <div class="stage-title">🔹 שלב 2: משימות יצירתיות</div>
+                    <div id="creativeContent"></div>
+                </div>
+
+                <!-- Stage 3: Challenges -->
+                <div id="stage3Content" style="display:none;">
+                    <div class="stage-title">⚠️ שלב 3: עצרו את ההתכה!</div>
+                    <div id="challengeContent"></div>
+                </div>
+
+                <!-- Feedback -->
+                <div id="feedback" class="feedback"></div>
+                <button id="nextBtn" class="btn" onclick="goNext()" style="display:none;">הלאה →</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="screen">
+            <div class="results-screen">
+                <div class="trophy">👑</div>
+                <h2 id="resultTeamName"></h2>
+                <p style="font-size: 1.3em; color: #90ee90; margin-bottom: 20px;">הצלתם את העיר!</p>
+                <div class="final-score" id="finalScore"></div>
+                <div id="timeResult" style="font-size: 1.2em; color: #ffc800; margin-bottom: 30px;"></div>
+                <div class="button-group">
+                    <button class="btn" onclick="location.reload()">שחקו שוב!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTeam = '';
+        let currentScore = 0;
+        let currentStage = 1;
+        let currentQuestion = 0;
+        let startTime = 0;
+        let gameActive = true;
+
+        const questions = [
+            {
+                question: 'מה מפיקים בכור גרעיני?',
+                options: ['חום ואנרגיה', 'רעם ברק', 'מים'],
+                correct: 0
+            },
+            {
+                question: 'איך קוראים לחומר שמפצלים אותו בכור?',
+                options: ['אורניום', 'כסף', 'זהב'],
+                correct: 0
+            },
+            {
+                question: 'מה יוצא מפיצול אטום?',
+                options: ['אנרגיה וחום', 'עשן', 'קרח'],
+                correct: 0
+            }
+        ];
+
+        const creativeTasks = [
+            {
+                task: '🎨 צייר את הכור הגרעיני!',
+                description: 'צייר: כור → צינורות → טורבינה → חשמל עם סיימתם תקראו לאחד מהמפעילים לא לליחוץ לבד',
+                options: ['✅ ציור מעולה!', '⚠️ ציור בסדר']
+            },
+            {
+                task: '🎬 צילום וידאו!',
+                description: 'תופרו וידאו קצר שמראה איך עובדת תחנה גרעינית (15 שניות) עוד מעט מציגים',
+                options: ['סיימתי!']
+            },
+            {
+                task: '🎭 משחק תפקידים!',
+                description: 'בחרו חבר ותיארו מה קורה במקרה חירום בכור עוד מעט מציגים', 
+                options: ['סיימתי!']
+            },
+          
+        ];
+
+        const challenges = [
+            {
+                question: 'הטמפרטורה בכור עלתה! מה עושים?',
+                options: ['מקררים את הכור', 'מתקינים פנסים', 'יוצאים החוצה'],
+                correct: 0
+            },
+            {
+                question: 'נפלה חשמליה! למה צריך גנרטור גיבוי?',
+                options: ['כדי להשגיח על הכור', 'כדי להדליק את הטלוויזיה', 'כדי למלא בריכה'],
+                correct: 0
+            },
+            {
+                question: 'למה צריך חומה עבה בכור?',
+                options: ['להגן מקרינה גרעינית', 'כדי שלא יכנס קור', 'כדי שלא נכנסו עכברים'],
+                correct: 0
+            }
+        ];
+
+        function startGame() {
+            const teamName = document.getElementById('teamNameInput').value.trim();
+            if (!teamName) {
+                alert('בחרו שם לקבוצה!');
+                return;
+            }
+            currentTeam = teamName;
+            currentScore = 0;
+            currentStage = 1;
+            currentQuestion = 0;
+            startTime = Date.now();
+            gameActive = true;
+            
+            document.getElementById('teamNameDisplay').textContent = currentTeam;
+            document.getElementById('startScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            updateTimer();
+            setInterval(updateTimer, 1000);
+            showQuestion();
+        }
+
+        function updateTimer() {
+            if (!gameActive) return;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('timeDisplay').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function showQuestion() {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = '';
+            feedback.className = 'feedback';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('restartMessage').style.display = 'none';
+
+            if (currentStage === 1) {
+                document.getElementById('stage1Content').style.display = 'block';
+                document.getElementById('stage2Content').style.display = 'none';
+                document.getElementById('stage3Content').style.display = 'none';
+                
+                if (currentQuestion < questions.length) {
+                    const q = questions[currentQuestion];
+                    const shuffledOptions = shuffleArray(q.options);
+                    const correctIdx = shuffledOptions.indexOf(q.options[q.correct]);
+                    
+                    let html = `<div class="question-box"><div class="question">${q.question}</div></div>`;
+                    html += '<div class="options">';
+                    shuffledOptions.forEach((opt, idx) => {
+                        const isCorrect = idx === correctIdx ? 'true' : 'false';
+                        html += `<button class="option-btn" data-correct="${isCorrect}" onclick="answerQuestion(${idx})">${opt}</button>`;
+                    });
+                    html += '</div>';
+                    document.getElementById('questionContent').innerHTML = html;
+                } else {
+                    moveToStage2();
+                }
+            } else if (currentStage === 2) {
+                document.getElementById('stage1Content').style.display = 'none';
+                document.getElementById('stage2Content').style.display = 'block';
+                document.getElementById('stage3Content').style.display = 'none';
+                
+                if (currentQuestion < creativeTasks.length) {
+                    const task = creativeTasks[currentQuestion];
+                    let html = `<div class="creative-task"><h3>${task.task}</h3>`;
+                    html += `<p style="margin: 15px 0;">${task.description}</p></div>`;
+                    html += '<div class="options">';
+                    task.options.forEach((opt, idx) => {
+                        html += `<button class="option-btn" onclick="answerCreative(${idx})">${opt}</button>`;
+                    });
+                    html += '</div>';
+                    document.getElementById('creativeContent').innerHTML = html;
+                } else {
+                    moveToStage3();
+                }
+            } else if (currentStage === 3) {
+                document.getElementById('stage1Content').style.display = 'none';
+                document.getElementById('stage2Content').style.display = 'none';
+                document.getElementById('stage3Content').style.display = 'block';
+                
+                if (currentQuestion < challenges.length) {
+                    const c = challenges[currentQuestion];
+                    const shuffledOptions = shuffleArray(c.options);
+                    const correctIdx = shuffledOptions.indexOf(c.options[c.correct]);
+                    
+                    let html = `<div class="question-box"><div class="question">${c.question}</div></div>`;
+                    html += '<div class="options">';
+                    shuffledOptions.forEach((opt, idx) => {
+                        const isCorrect = idx === correctIdx ? 'true' : 'false';
+                        html += `<button class="option-btn" data-correct="${isCorrect}" onclick="answerChallenge(${idx})">${opt}</button>`;
+                    });
+                    html += '</div>';
+                    document.getElementById('challengeContent').innerHTML = html;
+                } else {
+                    showResults();
+                }
+            }
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function answerQuestion(idx) {
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('#stage1Content .option-btn');
+            const feedback = document.getElementById('feedback');
+            
+            buttons.forEach(btn => btn.disabled = true);
+            
+            // Find the correct button
+            let correctButtonIdx = -1;
+            buttons.forEach((btn, btnIdx) => {
+                if (btn.dataset.correct === 'true') {
+                    correctButtonIdx = btnIdx;
+                }
+            });
+            
+            buttons[idx].classList.add(idx === correctButtonIdx ? 'correct' : 'incorrect');
+            buttons[correctButtonIdx].classList.add('correct');
+
+            if (idx === correctButtonIdx) {
+                currentScore++;
+                feedback.textContent = '✅ נכון!';
+                feedback.className = 'feedback correct';
+                playCorrectSound();
+                currentQuestion++;
+                document.getElementById('scoreDisplay').textContent = currentScore;
+                document.getElementById('nextBtn').style.display = 'block';
+            } else {
+                feedback.textContent = '❌ טעות! התחלה מחדש!';
+                feedback.className = 'feedback incorrect';
+                playIncorrectSound();
+                document.getElementById('restartMessage').style.display = 'block';
+                setTimeout(() => {
+                    currentQuestion = 0;
+                    showQuestion();
+                }, 2000);
+            }
+        }
+
+        function answerCreative(idx) {
+            const buttons = document.querySelectorAll('#stage2Content .option-btn');
+            const feedback = document.getElementById('feedback');
+            
+            buttons.forEach(btn => btn.disabled = true);
+            buttons[idx].classList.add(idx === 0 ? 'correct' : 'incorrect');
+            buttons[0].classList.add('correct');
+
+            if (idx === 0) {
+                currentScore++;
+                feedback.textContent = '✅ מעולה!';
+                feedback.className = 'feedback correct';
+                playCorrectSound();
+                currentQuestion++;
+                document.getElementById('scoreDisplay').textContent = currentScore;
+                document.getElementById('nextBtn').style.display = 'block';
+            } else {
+                feedback.textContent = '❌ טעות! התחלה מחדש!';
+                feedback.className = 'feedback incorrect';
+                playIncorrectSound();
+                document.getElementById('restartMessage').style.display = 'block';
+                setTimeout(() => {
+                    currentQuestion = 0;
+                    showQuestion();
+                }, 2000);
+            }
+        }
+
+        function answerChallenge(idx) {
+            const c = challenges[currentQuestion];
+            const buttons = document.querySelectorAll('#stage3Content .option-btn');
+            const feedback = document.getElementById('feedback');
+            
+            buttons.forEach(btn => btn.disabled = true);
+            
+            // Find the correct button
+            let correctButtonIdx = -1;
+            buttons.forEach((btn, btnIdx) => {
+                if (btn.dataset.correct === 'true') {
+                    correctButtonIdx = btnIdx;
+                }
+            });
+            
+            buttons[idx].classList.add(idx === correctButtonIdx ? 'correct' : 'incorrect');
+            buttons[correctButtonIdx].classList.add('correct');
+
+            if (idx === correctButtonIdx) {
+                currentScore++;
+                feedback.textContent = '✅ נכון!';
+                feedback.className = 'feedback correct';
+                playCorrectSound();
+                currentQuestion++;
+                document.getElementById('scoreDisplay').textContent = currentScore;
+                document.getElementById('nextBtn').style.display = 'block';
+            } else {
+                feedback.textContent = '❌ טעות! התחלה מחדש!';
+                feedback.className = 'feedback incorrect';
+                playIncorrectSound();
+                document.getElementById('restartMessage').style.display = 'block';
+                setTimeout(() => {
+                    currentQuestion = 0;
+                    showQuestion();
+                }, 2000);
+            }
+        }
+
+        function moveToStage2() {
+            currentStage = 2;
+            currentQuestion = 0;
+            document.getElementById('stage1Content').style.display = 'none';
+            document.getElementById('stage2Content').style.display = 'block';
+            document.getElementById('stage3Content').style.display = 'none';
+            
+            // Show 60 second timer alarm
+            const alarmHtml = `
+                <div class="alarm">🚨</div>
+                <div class="timer-danger" id="stageTimer">זמן: 60 שניות!</div>
+                <div class="drawing-prompt">
+                    ⚠️ האזעקה הופעלה! ⚠️<br>
+                    הצלימו את כל המשימות בעוד דקה!<br>
+                    ה-מערכת תתפוצץ בעוד דקה!
+                </div>
+            `;
+            
+            const wrapper = document.getElementById('stage2Content');
+            const stageTitle = wrapper.querySelector('.stage-title');
+            stageTitle.insertAdjacentHTML('afterend', alarmHtml);
+            
+            startStageTimer();
+            showQuestion();
+        }
+
+        function startStageTimer() {
+            let timeLeft = 60;
+            const timerInterval = setInterval(() => {
+                timeLeft--;
+                const timerEl = document.getElementById('stageTimer');
+                if (timerEl) {
+                    timerEl.textContent = `זמן: ${timeLeft} שניות!`;
+                    
+                    // Red flash as time runs out
+                    if (timeLeft <= 10) {
+                        timerEl.style.animation = 'timerFlash 0.3s ease-in-out infinite';
+                    }
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    // Time's up - lose and restart stage
+                    document.getElementById('feedback').textContent = '❌ זמן אזל! התחלה מחדש של השלב!';
+                    document.getElementById('feedback').className = 'feedback incorrect';
+                    document.getElementById('restartMessage').textContent = '❌ זמן אזל! התחלה מחדש של השלב!';
+                    document.getElementById('restartMessage').style.display = 'block';
+                    playIncorrectSound();
+                    setTimeout(() => {
+                        currentQuestion = 0;
+                        showQuestion();
+                    }, 2000);
+                }
+            }, 1000);
+        }
+
+        function moveToStage3() {
+            currentStage = 3;
+            currentQuestion = 0;
+            showQuestion();
+        }
+
+        function goNext() {
+            showQuestion();
+        }
+
+        function playCorrectSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioContext.currentTime;
+            
+            const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+            notes.forEach((freq, i) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.2, now + i * 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.2);
+                osc.start(now + i * 0.1);
+                osc.stop(now + i * 0.1 + 0.2);
+            });
+        }
+
+        function playIncorrectSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioContext.currentTime;
+            
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.frequency.setValueAtTime(400, now);
+            osc.frequency.exponentialRampToValueAtTime(200, now + 0.3);
+            gain.gain.setValueAtTime(0.2, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        }
+
+        function showResults() {
+            gameActive = false;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            const timeStr = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+            document.getElementById('resultTeamName').textContent = currentTeam;
+            document.getElementById('finalScore').textContent = `נקודות: ${currentScore} מתוך 10`;
+            document.getElementById('timeResult').textContent = `⏱️ זמן: ${timeStr}`;
+            
+            playVictorySound();
+        }
+
+        function playVictorySound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioContext.currentTime;
+            
+            const victoryNotes = [
+                { freq: 523.25, time: 0 },
+                { freq: 587.33, time: 0.2 },
+                { freq: 659.25, time: 0.4 },
+                { freq: 783.99, time: 0.6 }
+            ];
+            
+            victoryNotes.forEach(note => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.frequency.value = note.freq;
+                gain.gain.setValueAtTime(0.2, now + note.time);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + note.time + 0.3);
+                osc.start(now + note.time);
+                osc.stop(now + note.time + 0.3);
+            });
+        }
+    </script>
+</body>
+</html>
